@@ -60,3 +60,38 @@ toggle.addEventListener("click", () => {
 nav.querySelectorAll("nav a").forEach(link => {
     link.addEventListener("click", () => setMenu(false));
 });
+
+
+const contactForm = document.getElementById("contact-form");
+
+contactForm.addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const submitBtn = document.getElementById("submit-btn");
+    submitBtn.textContent = "Sending...";
+    submitBtn.disabled = true;
+
+    try {
+        const formData = new FormData(contactForm);
+
+        const response = await fetch("https://api.web3forms.com/submit", {
+            method: "POST",
+            body: formData
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            alert("Message sent successfully! Thank you for contacting me.");
+            contactForm.reset();
+        } else {
+            alert("Message could not be sent. Please try again.");
+        }
+
+    } catch (error) {
+        alert("Something went wrong. Please try again.");
+    }
+
+    submitBtn.textContent = "Send Message →";
+    submitBtn.disabled = false;
+});
