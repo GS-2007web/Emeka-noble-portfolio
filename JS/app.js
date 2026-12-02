@@ -43,24 +43,28 @@ filterButtons.forEach(button => {
 
 
 
-const toggle = document.getElementById("menu-toggle");
-const nav = document.querySelector(".navbar");
 
-function setMenu(open) {
-    nav.classList.toggle("open", open);
-    toggle.textContent = open ? "✕" : "☰";
-    toggle.setAttribute("aria-expanded", open);
-    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-}
+document.addEventListener("DOMContentLoaded", () => {
+    const toggle = document.getElementById("menu-toggle");
+    const nav = document.querySelector(".navbar");
 
-toggle.addEventListener("click", () => {
-    setMenu(!nav.classList.contains("open"));
+    if (!toggle || !nav) return;
+
+    function setMenu(open) {
+        nav.classList.toggle("open", open);
+        toggle.textContent = open ? "✕" : "☰";
+        toggle.setAttribute("aria-expanded", String(open));
+        toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    }
+
+    toggle.addEventListener("click", () => {
+        setMenu(!nav.classList.contains("open"));
+    });
+
+    nav.querySelectorAll("nav a").forEach(link => {
+        link.addEventListener("click", () => setMenu(false));
+    });
 });
-
-nav.querySelectorAll("nav a").forEach(link => {
-    link.addEventListener("click", () => setMenu(false));
-});
-
 
 
 
@@ -76,14 +80,16 @@ if (contactForm) {
         submitBtn.disabled = true;
 
         try {
-            const response = await fetch("https://api.web3forms.com/submit", {
-                method: "POST",
-                body: new FormData(contactForm)
-            });
+           
+        const response = await fetch("https://api.web3forms.com/submit", {
+            method: "POST",
+            body: new FormData(contactForm)
+        });
 
-            const result = await response.json();
+        const result = await response.json();
 
-           const notification = document.getElementById("form-notification");
+        if (result.success) {
+            const notification = document.getElementById("form-notification");
 
             notification.style.display = "flex";
 
@@ -92,10 +98,12 @@ if (contactForm) {
             }, 5000);
 
             contactForm.reset();
-            else {
-                console.error("Web3Forms error:", result);
-                alert("Error: " + (result.message || "Message could not be sent."));
-            }
+
+        } else {
+            console.error("Web3Forms error:", result);
+            alert("Error: " + (result.message || "Message could not be sent."));
+        }
+
 
         } catch (error) {
             console.error("Submission error:", error);

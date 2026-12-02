@@ -79,7 +79,6 @@ span {
     justify-content: space-between;
     align-items: center;
     margin-top: 40px;
-    /* margin-left: -80px; */
     gap: 35px;
     background:
     radial-gradient(circle at 80% 50%, rgb(66, 83, 39) 0%, transparent 40%);
