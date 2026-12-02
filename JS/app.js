@@ -62,36 +62,48 @@ nav.querySelectorAll("nav a").forEach(link => {
 });
 
 
+
+
+
 const contactForm = document.getElementById("contact-form");
 
-contactForm.addEventListener("submit", async function (e) {
-    e.preventDefault();
+if (contactForm) {
+    contactForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
 
-    const submitBtn = document.getElementById("submit-btn");
-    submitBtn.textContent = "Sending...";
-    submitBtn.disabled = true;
+        const submitBtn = document.getElementById("submit-btn");
+        submitBtn.textContent = "Sending...";
+        submitBtn.disabled = true;
 
-    try {
-        const formData = new FormData(contactForm);
+        try {
+            const response = await fetch("https://api.web3forms.com/submit", {
+                method: "POST",
+                body: new FormData(contactForm)
+            });
 
-        const response = await fetch("https://api.web3forms.com/submit", {
-            method: "POST",
-            body: formData
-        });
+            const result = await response.json();
 
-        const result = await response.json();
+            if (result.success) {
+               const notification = document.getElementById("form-notification");
+                notification.classList.add("show");
 
-        if (result.success) {
-            alert("Message sent successfully! Thank you for contacting me.");
-            contactForm.reset();
-        } else {
-            alert("Message could not be sent. Please try again.");
+                setTimeout(() => {
+                    notification.classList.remove("show");
+                }, 5000);
+                contactForm.reset();
+            } 
+            else {
+                console.error("Web3Forms error:", result);
+                alert("Error: " + (result.message || "Message could not be sent."));
+            }
+
+        } catch (error) {
+            console.error("Submission error:", error);
+            alert("Connection error. Please try again.");
+
+        } finally {
+            submitBtn.textContent = "Send Message →";
+            submitBtn.disabled = false;
         }
-
-    } catch (error) {
-        alert("Something went wrong. Please try again.");
-    }
-
-    submitBtn.textContent = "Send Message →";
-    submitBtn.disabled = false;
-});
+    });
+}
