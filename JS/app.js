@@ -83,15 +83,15 @@ if (contactForm) {
 
             const result = await response.json();
 
-            if (result.success) {
-               const notification = document.getElementById("form-notification");
-                notification.classList.add("show");
+           const notification = document.getElementById("form-notification");
 
-                setTimeout(() => {
-                    notification.classList.remove("show");
-                }, 5000);
-                contactForm.reset();
-            } 
+            notification.style.display = "flex";
+
+            setTimeout(() => {
+                notification.style.display = "none";
+            }, 5000);
+
+            contactForm.reset();
             else {
                 console.error("Web3Forms error:", result);
                 alert("Error: " + (result.message || "Message could not be sent."));
